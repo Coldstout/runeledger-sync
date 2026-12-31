@@ -36,7 +36,7 @@ import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.loottracker.LootReceived;
 import okhttp3.*;
 
-@PluginDescriptor(name="RuneLedger Sync",internalName="runeledger-sync",description="Opt-in read-only sync of your own farming, bank, loot, collection and skill progress.",tags={"farming","companion","loot","bank"},enabledByDefault=false)
+@PluginDescriptor(name="RuneLedger Sync",internalName="runeledger-sync",description="Opt-in read-only sync of your own farming, bank, loot, collection and skill progress.",tags={"farming","companion","loot","bank"})
 public class CompanionPlugin extends Plugin {
  @Inject private Client client;
  @Inject private ConfigManager configManager;
