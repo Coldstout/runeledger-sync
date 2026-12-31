@@ -1,0 +1,37 @@
+plugins {
+    id 'java'
+}
+repositories {
+    maven {
+        url = 'https://repo.runelite.net'
+        content { includeGroupByRegex("net\\.runelite.*") }
+    }
+    mavenCentral()
+}
+def runeLiteVersion = '1.13.10'
+dependencies {
+    compileOnly group: 'net.runelite', name: 'client', version: runeLiteVersion
+    testImplementation group: 'net.runelite', name: 'client', version: runeLiteVersion
+    testImplementation group: 'net.runelite', name: 'jshell', version: runeLiteVersion
+    testImplementation 'junit:junit:4.13.2'
+}
+group = 'com.osrscompanion'
+version = '0.1.0'
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(11)
+}
+tasks.register('run', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.osrscompanion.RuneLedgerDevLauncher'
+    jvmArgs '-ea'
+    systemProperty 'user.home', file('dev-home').absolutePath
+    args '--developer-mode', '--disable-telemetry'
+}
+['HerbSnapshotSmoke','ObservationRecordsSmoke','ProgressSnapshotSmoke'].each { checkClass ->
+    tasks.register(checkClass, JavaExec) {
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'com.osrscompanion.' + checkClass
+    }
+    tasks.named('check') { dependsOn checkClass }
+}

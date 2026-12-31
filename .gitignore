@@ -1,0 +1,11 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+dev-home/
+*.log
+*.tmp
+connection.json
+*.env
+*.sqlite*
