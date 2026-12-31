@@ -61,7 +61,7 @@ public class CompanionPlugin extends Plugin {
   Connection(String rsn,String token){this.rsn=rsn;this.token=token;}
  }
  private boolean validConnection(Connection c){return c!=null&&c.rsn!=null&&c.rsn.matches("[A-Za-z0-9 _-]{1,12}")&&c.token!=null&&c.token.matches("[A-Za-z0-9_-]{43}");}
- private Filepath connectionFile() throws java.io.IOException{return getPluginDirectory().joinSegment("connection.json");}
+ private Filepath connectionFile() throws java.io.IOException{Filepath directory=getPluginDirectory();directory.createDirectories();return directory.joinSegment("connection.json");}
  private void setStatus(String message){PairingPanel p=panel;if(p!=null)SwingUtilities.invokeLater(()->p.setStatus(message));}
  private BufferedImage icon(){BufferedImage image=new BufferedImage(24,24,BufferedImage.TYPE_INT_ARGB);Graphics2D g=image.createGraphics();g.setColor(new Color(40,70,51));g.fillRoundRect(1,1,22,22,6,6);g.setColor(new Color(229,191,117));g.setFont(g.getFont().deriveFont(java.awt.Font.BOLD,16));g.drawString("R",6,18);g.dispose();return image;}
  @Override protected void startUp(){
@@ -278,7 +278,7 @@ public class CompanionPlugin extends Plugin {
         synchronized(connectionLock){
          if(!running||generation!=version||!config.enabled())return;
          Filepath target=connectionFile();Filepath temporary=getPluginDirectory().createTempFile("connection-",".tmp");
-         try{temporary.write(gson.toJson(paired));temporary.moveTo(target,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
+         try{temporary.write(gson.toJson(paired));try{temporary.moveTo(target,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}catch(java.nio.file.AtomicMoveNotSupportedException e){temporary.moveTo(target,StandardCopyOption.REPLACE_EXISTING);}}
          finally{temporary.deleteIfExists();}
          connection=paired;pendingCode="";setStatus("Paired to "+paired.rsn);
         }
@@ -294,7 +294,7 @@ public class CompanionPlugin extends Plugin {
      setStatus("Last sync: "+java.time.LocalTime.now().withNano(0).toString());
     }
     failures=0;
-   }catch(Exception ignored){retry();setStatus("Sync temporarily unavailable. Retrying later.");}finally{requestPending.set(false);}}
+   }catch(Exception ignored){retry();if(pairing){pendingCode="";setStatus("Pairing could not be saved. Revoke on your phone before retrying.");}else setStatus("Sync temporarily unavailable. Retrying later.");}finally{requestPending.set(false);}}
   });
  }
 }
